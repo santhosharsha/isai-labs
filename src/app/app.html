@@ -1,0 +1,120 @@
+<header class="border-b border-line bg-white">
+  <div class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-5 sm:px-8">
+    <span
+      aria-hidden="true"
+      class="grid size-9 place-items-center rounded-xl bg-accent text-xl text-white"
+      >♫</span
+    >
+    <span class="text-xl font-bold tracking-tight">isaiLabs</span>
+  </div>
+</header>
+
+<main class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+  <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Class recordings</h1>
+  <p class="mt-3 text-muted">Revisit each class and find what to practice next.</p>
+
+  <search aria-label="Class search" class="mt-8 block max-w-xl">
+    <label for="lesson-search" class="sr-only">Search classes</label>
+    <div
+      class="flex items-center gap-3 rounded-xl border border-line bg-white px-4 focus-within:border-accent"
+    >
+      <span aria-hidden="true" class="text-xl text-accent">⌕</span>
+      <input
+        #searchInput
+        id="lesson-search"
+        type="search"
+        class="min-w-0 flex-1 py-3 outline-none placeholder:text-muted"
+        placeholder="Search day, date, recap, or homework"
+        [value]="query()"
+        (input)="query.set(searchInput.value)"
+      />
+      @if (query()) {
+        <button
+          type="button"
+          class="min-h-11 cursor-pointer text-sm font-semibold text-accent"
+          (click)="query.set(''); searchInput.focus()"
+        >
+          Clear
+        </button>
+      }
+    </div>
+  </search>
+
+  <p class="mt-7 mb-3 text-sm text-muted" role="status">
+    {{ lessons().length }} {{ lessons().length === 1 ? 'class' : 'classes' }}
+  </p>
+
+  @if (showingSavedCopy()) {
+    <p role="status" class="mb-3 text-sm text-muted">
+      The class sheet is unavailable. Showing saved lessons.
+    </p>
+  }
+
+  @if (lessons().length) {
+    <section
+      aria-label="Lessons"
+      class="md:overflow-hidden md:rounded-2xl md:border md:border-line md:bg-white"
+    >
+      <div
+        aria-hidden="true"
+        class="hidden grid-cols-[1fr_1.35fr_1.35fr] gap-6 border-b border-line bg-tint px-6 py-3 text-sm font-semibold text-accent md:grid"
+      >
+        <span>Recording</span><span>Recap</span><span>Homework</span>
+      </div>
+      <ul role="list" class="space-y-4 md:divide-y md:divide-line md:space-y-0">
+        @for (lesson of lessons(); track lesson.day) {
+          <li
+            class="grid gap-5 rounded-2xl border border-line bg-white p-5 md:grid-cols-[1fr_1.35fr_1.35fr] md:gap-6 md:rounded-none md:border-0 md:p-6"
+          >
+            <div class="min-w-0">
+              <p class="mb-1 text-sm font-semibold text-accent md:sr-only">Recording</p>
+              <h2 class="font-bold">
+                Day {{ lesson.day }}
+                <span class="font-normal text-muted"
+                  >· <time [attr.datetime]="lesson.date">{{ formatDate(lesson.date) }}</time></span
+                >
+              </h2>
+              @if (lesson.recordingUrl) {
+                <a
+                  class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-tint px-3 text-sm font-semibold text-accent hover:bg-accent hover:text-white"
+                  [href]="lesson.recordingUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="
+                    'Watch recording for Day ' + lesson.day + ' (opens in a new tab)'
+                  "
+                >
+                  Watch recording
+                </a>
+              } @else {
+                <p class="mt-3 text-sm text-muted">Recording unavailable</p>
+              }
+            </div>
+            <div class="min-w-0">
+              <h3 class="mb-1 text-sm font-semibold text-accent md:sr-only">Recap</h3>
+              <p class="whitespace-pre-line leading-relaxed text-muted">
+                {{ lesson.recap || 'Recap not added yet.' }}
+              </p>
+            </div>
+            <div class="min-w-0">
+              <h3 class="mb-1 text-sm font-semibold text-accent md:sr-only">Homework</h3>
+              <p class="whitespace-pre-line leading-relaxed text-muted">
+                {{ lesson.homework || 'Homework not added yet.' }}
+              </p>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <div class="rounded-2xl border border-line bg-white p-8">
+      @if (query().trim()) {
+        <h2 class="text-xl font-bold">No matching classes</h2>
+        <p class="mt-2 text-muted">Try a different day, date, or keyword.</p>
+      } @else {
+        <h2 class="text-xl font-bold">No classes yet</h2>
+        <p class="mt-2 text-muted">Class recordings, recaps, and homework will appear here.</p>
+      }
+    </div>
+  }
+</main>
