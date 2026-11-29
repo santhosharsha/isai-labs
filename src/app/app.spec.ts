@@ -9,7 +9,7 @@ describe('LessonService', () => {
       TestBed.inject(LessonService)
         .search('  ')
         .map(({ day }) => day),
-    ).toEqual([4, 3, 2, 1]);
+    ).toEqual([5, 4, 3, 2, 1]);
   });
 
   it.each([
@@ -33,22 +33,28 @@ describe('App', () => {
   beforeEach(() => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline'));
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.removeItem('isaiLabs.visibleColumns');
+  });
 
-  it('shows live sheet updates and preserves an existing Drive smart-chip link', async () => {
+  it('keeps the Day 5 recording and lets users show or hide an optional column', async () => {
     vi.mocked(fetch).mockResolvedValue(
       new Response(
         'google.visualization.Query.setResponse(' +
           JSON.stringify({
             status: 'ok',
             table: {
-              cols: ['Date', 'Class #', 'Link', 'Recap', 'Home work'].map((label) => ({ label })),
+              cols: ['Date', 'Class #', 'Link', 'Additional notes', 'Recap', 'Home work'].map(
+                (label) => ({ label }),
+              ),
               rows: [
                 {
                   c: [
-                    { v: 'Date(2026,10,22)' },
-                    { v: 'Day 4' },
+                    { v: 'Date(2026,10,28)' },
+                    { v: 'Day 5' },
                     { v: 'Drive smart chip' },
+                    { v: 'Practice slowly' },
                     null,
                     { v: 'Updated pitch practice' },
                   ],
@@ -64,7 +70,20 @@ describe('App', () => {
       fixture.detectChanges();
       expect(root.textContent).toContain('Updated pitch practice');
     });
-    expect(root.querySelector('li a')?.getAttribute('href')).toContain('drive.google.com/file/d/');
+    expect(root.querySelector('li a')?.getAttribute('href')).toBe(
+      'https://drive.google.com/file/d/1QE8xMC7CALky8_Z0FgAwLH_mH2MVy1no/view',
+    );
+    expect(root.textContent).not.toContain('Practice slowly');
+    const checkbox = root.querySelector<HTMLInputElement>('details input')!;
+    checkbox.click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Practice slowly');
+    expect(JSON.parse(localStorage.getItem('isaiLabs.visibleColumns')!)).toEqual([
+      'additionalnotes',
+    ]);
+    checkbox.click();
+    fixture.detectChanges();
+    expect(root.textContent).not.toContain('Practice slowly');
     expect(root.querySelectorAll('li')).toHaveLength(1);
   });
   function render() {
@@ -75,22 +94,22 @@ describe('App', () => {
 
   it('shows recording, recap, and homework together', () => {
     const { root } = render();
-    const newest = root.querySelector('li')!;
+    const newest = root.querySelectorAll('li')[1];
     expect(newest.textContent).toContain('Day 4');
     expect(newest.textContent).toContain('22 November 2026');
     expect(newest.textContent).toContain('guitar tuna app');
     expect(newest.textContent).toContain('Pitch blending');
     expect(root.textContent).toContain('Homework not added yet.');
-    const secondDay = root.querySelectorAll('li')[2];
+    const secondDay = root.querySelectorAll('li')[3];
     expect(secondDay.textContent).toContain('Shruthi & Thalam');
     expect(secondDay.textContent).toContain('Listen to Tanpura droid');
   });
 
-  it('links all four recordings to distinct Drive videos', () => {
+  it('links all five recordings to distinct Drive videos', () => {
     const { root } = render();
     const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('li a'));
-    expect(links).toHaveLength(4);
-    expect(new Set(links.map(({ href }) => href)).size).toBe(4);
+    expect(links).toHaveLength(5);
+    expect(new Set(links.map(({ href }) => href)).size).toBe(5);
     for (const link of links) {
       expect(link.href).toMatch(/^https:\/\/drive\.google\.com\/file\/d\/[^/]+\/view$/);
       expect(link.target).toBe('_blank');
@@ -109,7 +128,7 @@ describe('App', () => {
     root.querySelector<HTMLButtonElement>('search button')!.click();
     fixture.detectChanges();
     expect(search.value).toBe('');
-    expect(root.querySelectorAll('li')).toHaveLength(4);
+    expect(root.querySelectorAll('li')).toHaveLength(5);
   });
 
   it('shows a separate message when the archive has no lessons', () => {

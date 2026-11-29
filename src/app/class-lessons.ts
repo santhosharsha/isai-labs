@@ -1,6 +1,6 @@
 import type { Lesson } from './lesson';
 
-// From the isaiLabs Google Sheet, Sheet1!A2:E5.
+// From the isaiLabs Google Sheet, Sheet1!A2:E6.
 export const classLessons: readonly Lesson[] = [
   {
     day: 1,
@@ -28,5 +28,13 @@ export const classLessons: readonly Lesson[] = [
     recordingUrl: 'https://drive.google.com/file/d/1hmITa-hmhTQPymrCsg0raA_ttZ2ClJB8/view',
     recap: 'guitar tuna app',
     homework: 'use guitar tuna CDE\nPitch blending',
+  },
+  {
+    day: 5,
+    date: '2026-11-28',
+    recordingUrl: 'https://drive.google.com/file/d/1QE8xMC7CALky8_Z0FgAwLH_mH2MVy1no/view',
+    recap: 'Discussed about breathing',
+    homework:
+      '1. Cheast breahthing or abdoman breathing\n2. Sing and sustain notes - to be in bell shape\n3. Do run or claim steps and sustain a note',
   },
 ];

@@ -17,6 +17,8 @@ Open http://localhost:4200 after starting the app. Tests run once in a simulated
 
 ## Lesson data
 
-The [isaiLabs Google Sheet](https://docs.google.com/spreadsheets/d/1FOyjHsbZ1Xf_pgLooHjTWGKchwrTHloonSHV2c9OXms/edit#gid=0) is read on each page load. Keep the five column headings and use a date cell and a unique `Day N` for each class. Paste a full HTTPS recording URL as plain text in the Link column for new recordings. Google's public sheet feed exposes the display text of smart chips without their underlying URLs, so `src/app/class-lessons.ts` preserves the existing Drive links and supplies saved lessons when the sheet is unavailable.
+The [isaiLabs Google Sheet](https://docs.google.com/spreadsheets/d/1FOyjHsbZ1Xf_pgLooHjTWGKchwrTHloonSHV2c9OXms/edit#gid=0) is read on each page load. Keep the five required column headings and use a date cell and a unique `Day N` for each class. Paste a full HTTPS recording URL as plain text in the Link column for new recordings. Google's public sheet feed exposes the display text of smart chips without their underlying URLs, so `src/app/class-lessons.ts` preserves the existing Drive links and supplies saved lessons when the sheet is unavailable.
+
+Recording, Recap, and Homework always appear. Give any extra sheet column a unique header and select it under **Choose columns** on the site. Each browser remembers its own choices.
 
 `src/app/lesson.ts` defines the lesson model and date formatting. `src/app/lesson.service.ts` supplies the lessons, sorts them by date, and searches the day, date, recap, homework, and recording availability.

@@ -40,6 +40,26 @@
     </div>
   </search>
 
+  @if (columns().length) {
+    <details class="mt-4 w-full max-w-xl rounded-xl border border-line bg-white px-4">
+      <summary class="cursor-pointer py-3 font-semibold text-accent">Choose columns</summary>
+      <fieldset class="space-y-2 pb-4">
+        <legend class="sr-only">Optional lesson columns</legend>
+        @for (column of columns(); track column.id) {
+          <label class="flex min-h-10 cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              class="size-4 accent-accent"
+              [checked]="selectedColumns().includes(column.id)"
+              (change)="toggleColumn(column.id)"
+            />
+            <span>{{ column.label }}</span>
+          </label>
+        }
+      </fieldset>
+    </details>
+  }
+
   <p class="mt-7 mb-3 text-sm text-muted" role="status">
     {{ lessons().length }} {{ lessons().length === 1 ? 'class' : 'classes' }}
   </p>
@@ -53,18 +73,26 @@
   @if (lessons().length) {
     <section
       aria-label="Lessons"
-      class="md:overflow-hidden md:rounded-2xl md:border md:border-line md:bg-white"
+      [style.--lesson-columns]="'repeat(' + (3 + visibleColumns().length) + ', minmax(10rem, 1fr))'"
+      [style.--lesson-width]="(3 + visibleColumns().length) * 11.5 + 'rem'"
+      class="md:overflow-x-auto md:rounded-2xl md:border md:border-line md:bg-white"
     >
       <div
         aria-hidden="true"
-        class="hidden grid-cols-[1fr_1.35fr_1.35fr] gap-6 border-b border-line bg-tint px-6 py-3 text-sm font-semibold text-accent md:grid"
+        class="hidden grid-cols-[var(--lesson-columns)] gap-6 border-b border-line bg-tint px-6 py-3 text-sm font-semibold text-accent md:grid md:min-w-[var(--lesson-width)]"
       >
         <span>Recording</span><span>Recap</span><span>Homework</span>
+        @for (column of visibleColumns(); track column.id) {
+          <span>{{ column.label }}</span>
+        }
       </div>
-      <ul role="list" class="space-y-4 md:divide-y md:divide-line md:space-y-0">
+      <ul
+        role="list"
+        class="space-y-4 md:divide-y md:divide-line md:space-y-0 md:min-w-[var(--lesson-width)]"
+      >
         @for (lesson of lessons(); track lesson.day) {
           <li
-            class="grid gap-5 rounded-2xl border border-line bg-white p-5 md:grid-cols-[1fr_1.35fr_1.35fr] md:gap-6 md:rounded-none md:border-0 md:p-6"
+            class="grid gap-5 rounded-2xl border border-line bg-white p-5 md:grid-cols-[var(--lesson-columns)] md:gap-6 md:rounded-none md:border-0 md:p-6"
           >
             <div class="min-w-0">
               <p class="mb-1 text-sm font-semibold text-accent md:sr-only">Recording</p>
@@ -102,6 +130,16 @@
                 {{ lesson.homework || 'Homework not added yet.' }}
               </p>
             </div>
+            @for (column of visibleColumns(); track column.id) {
+              <div class="min-w-0">
+                <h3 class="mb-1 text-sm font-semibold text-accent md:sr-only">
+                  {{ column.label }}
+                </h3>
+                <p class="whitespace-pre-line [overflow-wrap:anywhere] leading-relaxed text-muted">
+                  {{ lesson.extra?.[column.id] || 'Not added yet.' }}
+                </p>
+              </div>
+            }
           </li>
         }
       </ul>

@@ -1,7 +1,7 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { fetchSheetLessons } from './sheet-lessons';
 import { classLessons } from './class-lessons';
-import { formatLessonDate, type Lesson } from './lesson';
+import { formatLessonDate, type Lesson, type LessonArchive } from './lesson';
 
 export const LESSONS = new InjectionToken<readonly Lesson[]>('isaiLabs lessons', {
   providedIn: 'root',
@@ -11,7 +11,8 @@ export const LESSONS = new InjectionToken<readonly Lesson[]>('isaiLabs lessons',
 @Injectable({ providedIn: 'root' })
 export class LessonService {
   private readonly fallback = inject(LESSONS);
-  private readonly source = signal(this.fallback);
+  private readonly source = signal<LessonArchive>({ lessons: this.fallback, columns: [] });
+  readonly columns = computed(() => this.source().columns);
   readonly showingSavedCopy = signal(false);
 
   async refresh(): Promise<void> {
@@ -24,7 +25,7 @@ export class LessonService {
   }
 
   private readonly lessons = computed(() =>
-    [...this.source()]
+    [...this.source().lessons]
       .sort((first, second) => second.date.localeCompare(first.date) || second.day - first.day)
       .map((lesson) => ({
         lesson,
@@ -34,6 +35,7 @@ export class LessonService {
           formatLessonDate(lesson.date),
           lesson.recap,
           lesson.homework,
+          ...Object.values(lesson.extra ?? {}),
           lesson.recordingUrl ? 'watch recording' : 'recording unavailable',
         ]
           .join(' ')
