@@ -43,7 +43,13 @@ export class App {
 
   protected readonly showingSavedCopy = this.lessonService.showingSavedCopy;
 
+  protected readonly refreshing = this.lessonService.refreshing;
+
   constructor() {
+    this.refreshLessons();
+  }
+
+  protected refreshLessons(): void {
     void this.lessonService.refresh();
   }
 

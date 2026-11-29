@@ -15,12 +15,19 @@ export class LessonService {
   readonly columns = computed(() => this.source().columns);
   readonly showingSavedCopy = signal(false);
 
+  private readonly loading = signal(false);
+  readonly refreshing = this.loading.asReadonly();
+
   async refresh(): Promise<void> {
+    if (this.loading()) return;
+    this.loading.set(true);
     try {
       this.source.set(await fetchSheetLessons(this.fallback));
       this.showingSavedCopy.set(false);
     } catch {
       this.showingSavedCopy.set(true);
+    } finally {
+      this.loading.set(false);
     }
   }
 

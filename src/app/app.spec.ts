@@ -116,6 +116,27 @@ describe('App', () => {
     }
   });
 
+  it('refreshes the sheet from the header without clearing search', async () => {
+    const { fixture, root } = render();
+    const search = root.querySelector<HTMLInputElement>('input[type=search]')!;
+    search.value = 'Day 5';
+    search.dispatchEvent(new Event('input'));
+    const refresh = root.querySelector<HTMLButtonElement>('[aria-label="Refresh classes"]')!;
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(refresh.disabled).toBe(false);
+    });
+    refresh.click();
+    fixture.detectChanges();
+    expect(refresh.disabled).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(search.value).toBe('Day 5');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(refresh.disabled).toBe(false);
+    });
+  });
+
   it('shows an empty result and restores the list when search is cleared', () => {
     const { fixture, root } = render();
     const search = root.querySelector<HTMLInputElement>('input[type=search]')!;
