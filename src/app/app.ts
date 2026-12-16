@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { formatLessonDate } from './lesson';
+import { HissingPractice } from './hissing-practice';
 import { LessonService } from './lesson.service';
 
 const columnPreferenceKey = 'isaiLabs.visibleColumns';
@@ -15,7 +16,7 @@ function savedColumns(): string[] {
 
 @Component({
   selector: 'app-root',
-  imports: [],
+  imports: [HissingPractice],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
