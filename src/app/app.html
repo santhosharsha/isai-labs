@@ -182,6 +182,9 @@
               <p class="whitespace-pre-line leading-relaxed text-muted">
                 {{ lesson.homework || 'Homework not added yet.' }}
               </p>
+              @if (lesson.day === 4) {
+                <app-pitch-practice />
+              }
               @if (lesson.day === 9) {
                 <app-hissing-practice />
               }

@@ -1,0 +1,37 @@
+<button type="button" class="mt-3 min-h-11 rounded-lg bg-accent px-4 font-semibold text-white" (click)="panel.showModal()">Practice pitch blending</button>
+<dialog #panel aria-labelledby="pitch-title" (close)="stop()" class="fixed inset-0 m-auto w-[min(26rem,94vw)] rounded-2xl border border-line bg-white p-5 text-ink shadow-xl backdrop:bg-black/40">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="pitch-title" class="text-xl font-bold">Pitch blending</h2>
+    <button type="button" aria-label="Close pitch practice" class="size-11 rounded-lg text-2xl text-muted hover:bg-tint" (click)="panel.close()">×</button>
+  </div>
+  <p class="mb-4 text-sm text-muted">Listen to each pair, then sing it back. Tap a white key to hear it on its own.</p>
+  <fieldset class="flex gap-2">
+    <legend class="mb-1 text-sm font-semibold">Starting octave</legend>
+    @for (value of [3, 4]; track value) {
+      <button type="button" class="min-h-11 rounded-lg border border-line px-4 aria-pressed:bg-tint" [attr.aria-pressed]="octave() === value" (click)="selectOctave(value === 3 ? 3 : 4)">C{{ value }}</button>
+    }
+  </fieldset>
+  <label class="mt-4 block text-sm font-semibold">
+    Note duration · {{ sustain() }} s
+    <input #duration type="range" min="0" max="10" step="0.5" [value]="sustain()" (input)="setSustain(duration.valueAsNumber)" [attr.aria-valuetext]="sustain() + ' seconds'" class="block h-8 w-full accent-accent" />
+  </label>
+  <label class="mt-2 flex items-center justify-between gap-3 text-sm font-semibold">
+    Iterations
+    <input #count type="number" min="1" step="1" inputmode="numeric" [value]="iterations()" [disabled]="playing()" (change)="setIterations(count)" class="min-h-11 w-20 rounded-lg border border-line px-3" />
+  </label>
+  <div class="relative my-5 flex">
+    @for (name of notes; track $index) {
+      <button type="button" class="relative flex h-28 min-w-0 flex-1 flex-col items-center justify-end rounded-b-md border border-line pb-2 text-sm font-semibold" [style.background]="active() === $index ? 'var(--color-accent)' : 'white'" [style.color]="active() === $index ? 'white' : 'inherit'" (click)="play($index)">
+        <span>{{ label($index) }}</span>
+        <span class="text-xs font-normal">{{ swaras[$index] }}</span>
+      </button>
+    }
+    @for (boundary of [1,2,4,5,6]; track boundary) {
+      <span aria-hidden="true" class="pointer-events-none absolute top-0 h-16 w-[7%] -translate-x-1/2 rounded-b bg-ink" [style.left.%]="boundary * 12.5"></span>
+    }
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <button type="button" class="min-h-11 rounded-lg bg-accent px-4 text-sm font-semibold text-white" (click)="playing() ? stop() : play()">{{ playing() ? 'Stop round' : 'Play shuffled round' }}</button>
+    <span role="status" class="text-right text-sm text-muted">{{ status() }}</span>
+  </div>
+</dialog>
