@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { strToU8, zipSync } from 'fflate';
 import { vi } from 'vitest';
 import { App } from './app';
 import { LESSONS, LessonService } from './lesson.service';
@@ -38,41 +39,27 @@ describe('App', () => {
     localStorage.removeItem('isaiLabs.visibleColumns');
   });
 
-  it('keeps the Day 5 recording and lets users show or hide an optional column', async () => {
+  it('reads a new day’s Drive chip from the sheet and lets users choose an optional column', async () => {
+    const recording = 'https://drive.google.com/file/d/synthetic-new-file/view';
+    const cell = (content: string) => `<t:table-cell><p:p>${content}</p:p></t:table-cell>`;
+    const xml = `<t:table xmlns:t="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+      xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+      xmlns:p="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+      xmlns:x="http://www.w3.org/1999/xlink" t:name="Sheet1">
+      <t:table-row>${['Date', 'Class #', 'Link', 'Additional notes', 'Recap', 'Home work'].map(cell).join('')}</t:table-row>
+      <t:table-row><t:table-cell o:date-value="2026-12-20"/>
+        ${cell('Day 42')}${cell(`<p:a x:href="${recording}">Video filename</p:a>`)}
+        ${cell('Practice slowly')}${cell('')}${cell('Updated pitch practice')}
+      </t:table-row></t:table>`;
     vi.mocked(fetch).mockResolvedValue(
-      new Response(
-        'google.visualization.Query.setResponse(' +
-          JSON.stringify({
-            status: 'ok',
-            table: {
-              cols: ['Date', 'Class #', 'Link', 'Additional notes', 'Recap', 'Home work'].map(
-                (label) => ({ label }),
-              ),
-              rows: [
-                {
-                  c: [
-                    { v: 'Date(2026,10,28)' },
-                    { v: 'Day 5' },
-                    { v: 'Drive smart chip' },
-                    { v: 'Practice slowly' },
-                    null,
-                    { v: 'Updated pitch practice' },
-                  ],
-                },
-              ],
-            },
-          }) +
-          ');',
-      ),
+      new Response(new Uint8Array(zipSync({ 'content.xml': new Uint8Array(strToU8(xml)) }))),
     );
     const { fixture, root } = render();
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(root.textContent).toContain('Updated pitch practice');
     });
-    expect(root.querySelector('li a')?.getAttribute('href')).toBe(
-      'https://drive.google.com/file/d/1QE8xMC7CALky8_Z0FgAwLH_mH2MVy1no/view',
-    );
+    expect(root.querySelector('li a')?.getAttribute('href')).toBe(recording);
     expect(root.textContent).not.toContain('Practice slowly');
     const checkbox = root.querySelector<HTMLInputElement>('details input')!;
     checkbox.click();

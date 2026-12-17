@@ -22,7 +22,7 @@ export class LessonService {
     if (this.loading()) return;
     this.loading.set(true);
     try {
-      this.source.set(await fetchSheetLessons(this.fallback));
+      this.source.set(await fetchSheetLessons());
       this.showingSavedCopy.set(false);
     } catch {
       this.showingSavedCopy.set(true);
