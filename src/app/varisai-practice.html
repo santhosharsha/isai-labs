@@ -1,0 +1,245 @@
+<button
+  type="button"
+  class="mt-3 min-h-11 rounded-lg bg-accent px-4 font-semibold text-white"
+  (click)="panel.showModal()"
+>
+  Practice varisai
+</button>
+<dialog
+  #panel
+  aria-labelledby="varisai-title"
+  (close)="stop()"
+  class="fixed inset-0 m-auto max-h-[94dvh] w-[min(32rem,94vw)] overflow-y-auto rounded-2xl bg-white p-4 text-ink shadow-xl backdrop:bg-black/40 sm:p-6"
+>
+  <div class="flex items-center justify-between">
+    <h2 id="varisai-title" class="text-xl font-bold">Varisai practice</h2>
+    <button
+      type="button"
+      aria-label="Close varisai practice"
+      class="size-11 rounded-lg text-2xl hover:bg-tint"
+      (click)="panel.close()"
+    >
+      ×
+    </button>
+  </div>
+  <div class="mt-2 grid grid-cols-6 gap-3 text-sm font-semibold">
+    <label class="col-span-6"
+      >Exercise
+      <select
+        class="mt-1 block h-11 w-full rounded-lg border border-line bg-white px-2"
+        #exercise
+        (change)="chooseExercise(exercise.selectedIndex)"
+      >
+        @for (item of exercises; track item.name) {
+          <option [selected]="$index === selected()">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="col-span-4"
+      >Raga
+      <select
+        class="mt-1 block h-11 w-full rounded-lg border border-line bg-white px-2"
+        #mode
+        (change)="stop(); raga.set(mode.selectedIndex)"
+      >
+        @for (item of ragas; track item.name) {
+          <option>{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="col-span-2"
+      >Sa
+      <select
+        class="mt-1 block h-11 w-full rounded-lg border border-line bg-white px-2"
+        #root
+        (change)="stop(); tonic.set(root.selectedIndex)"
+      >
+        <option>C</option>
+        <option>C♯</option>
+      </select>
+    </label>
+    <label class="col-span-4"
+      >Thala
+      <select
+        class="mt-1 block h-11 w-full rounded-lg border border-line bg-white px-2"
+        #cycle
+        (change)="stop(); thala.set(cycle.selectedIndex)"
+      >
+        @for (item of thalas; track item.name) {
+          <option>{{ item.name }} · {{ item.beats }} beats</option>
+        }
+      </select>
+    </label>
+    <label class="col-span-2"
+      >Octave
+      <select
+        class="mt-1 block h-11 w-full rounded-lg border border-line bg-white px-2"
+        #register
+        (change)="stop(); octave.set(+register.value)"
+      >
+        @for (item of octaves; track item) {
+          <option [selected]="item === octave()" [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <div class="mt-3 flex flex-wrap justify-between gap-x-2 text-sm font-semibold">
+    <label class="flex min-h-10 items-center gap-2">
+      <input
+        type="checkbox"
+        class="size-4 accent-accent"
+        [checked]="autoSpeed()"
+        (change)="stop(); autoSpeed.set(!autoSpeed()); speed.set(1)"
+      />
+      Play all 3 speeds
+    </label>
+    <label class="flex min-h-10 items-center gap-2">
+      <input
+        type="checkbox"
+        class="size-4 accent-accent"
+        [checked]="autoNext()"
+        (change)="stop(); autoNext.set(!autoNext())"
+      />
+      Auto-next · {{ breakSeconds }} s break
+    </label>
+  </div>
+  <label class="block text-sm font-semibold">
+    Sustain at 1st speed · {{ sustain() }} s
+    <input
+      #duration
+      type="range"
+      min="0.5"
+      max="5"
+      step="0.5"
+      [value]="sustain()"
+      [attr.aria-valuetext]="sustain() + ' seconds'"
+      (input)="stop(); sustain.set(duration.valueAsNumber)"
+      class="block h-8 w-full accent-accent"
+    />
+  </label>
+  <div class="mb-2 flex gap-2" role="group" aria-label="Speed">
+    @for (rate of [1, 2, 4]; track rate) {
+      <button
+        type="button"
+        class="min-h-11 flex-1 rounded-lg border border-line text-sm font-semibold aria-pressed:bg-accent aria-pressed:text-white"
+        [attr.aria-pressed]="speed() === rate"
+        [disabled]="autoSpeed()"
+        (click)="stop(); speed.set(rate)"
+      >
+        {{ $index + 1 }}{{ ['st', 'nd', 'rd'][$index] }} speed
+      </button>
+    }
+  </div>
+  <p class="mb-2 text-sm text-muted">
+    {{ interval() }} s per note · {{ speed() }} {{ speed() === 1 ? 'note' : 'notes' }} per beat
+  </p>
+  <div class="mb-3 flex gap-1" aria-label="Thala beats">
+    @for (item of octaves.slice(0, thalas[thala()].beats); track item) {
+      <span
+        class="flex-1 rounded py-1 text-center text-xs font-semibold"
+        [style.background]="beat() === $index ? 'var(--color-accent)' : 'var(--color-tint)'"
+        [style.color]="beat() === $index ? 'white' : 'inherit'"
+        >{{ item }}</span
+      >
+    }
+  </div>
+  @if (current().slots.length > 16) {
+    <div class="flex items-center justify-between text-sm text-accent">
+      <button
+        type="button"
+        class="min-h-10 disabled:opacity-40"
+        [disabled]="playing() || line() === 0"
+        (click)="line.set(line() - 2)"
+      >
+        ‹ Previous
+      </button>
+      <span>Lines {{ line() + 1 }}–{{ line() + 2 }} of {{ current().slots.length / 8 }}</span>
+      <button
+        type="button"
+        class="min-h-10 disabled:opacity-40"
+        [disabled]="playing() || line() + 2 >= current().slots.length / 8"
+        (click)="line.set(line() + 2)"
+      >
+        Next ›
+      </button>
+    </div>
+  }
+  <div class="grid grid-cols-8 rounded-xl bg-paper p-1 text-center text-sm font-semibold">
+    @for (symbol of visibleSlots(); track $index) {
+      <span
+        class="rounded-md py-2 aria-[current=true]:bg-accent aria-[current=true]:text-white"
+        [attr.aria-current]="position() === line() * 8 + $index ? 'true' : null"
+        >{{ symbol === ',' ? '—' : swaras()[notes()[line() * 8 + $index]] }}</span
+      >
+    }
+  </div>
+  @if (current().slots.includes(',')) {
+    <p class="mt-1 text-xs text-muted">— Hold the previous note.</p>
+  }
+  <div class="relative my-4 flex" role="group" aria-label="Piano">
+    @for (key of whites(); track key) {
+      <button
+        type="button"
+        [disabled]="countdown() > 0"
+        (click)="play(key)"
+        class="flex h-36 min-w-0 flex-1 flex-col items-center justify-end rounded-b-md border border-line pb-2 text-sm font-semibold shadow-sm"
+        [style.background]="active() === key ? 'var(--color-accent)' : 'white'"
+        [style.color]="active() === key ? 'white' : 'inherit'"
+      >
+        {{ western[key] }}{{ octave() + (key >= 12 ? 1 : 0)
+        }}<span class="h-5 text-xs">{{ swaras()[key] }}</span>
+      </button>
+    }
+    @for (key of blacks(); track key) {
+      <button
+        type="button"
+        [disabled]="countdown() > 0"
+        (click)="play(key)"
+        class="absolute top-0 flex h-20 w-[8%] -translate-x-1/2 flex-col items-center justify-end rounded-b pb-2 text-xs text-white shadow"
+        [style.left.%]="([1, 2, 4, 5, 6, 8][$index] * 100) / whites().length"
+        [style.background]="active() === key ? '#168564' : 'var(--color-ink)'"
+      >
+        {{ western[key] }}<span class="h-4 text-[10px]">{{ swaras()[key] }}</span>
+      </button>
+    }
+    @if (countdown()) {
+      <div
+        role="status"
+        aria-atomic="true"
+        class="absolute inset-0 flex items-center justify-center gap-4 rounded-xl border border-line bg-paper/95 px-3 text-accent backdrop-blur-sm"
+      >
+        <div>
+          <p class="text-sm text-muted">Up next</p>
+          <p class="text-lg font-bold">{{ current().name }}</p>
+          <p class="text-sm">
+            Starting in <span class="sr-only">{{ countdown() }} seconds</span>
+          </p>
+        </div>
+        <div
+          aria-hidden="true"
+          class="grid size-20 shrink-0 place-items-center rounded-full bg-tint motion-reduce:bg-none!"
+          [style.background-image]="
+            'conic-gradient(var(--color-accent) ' +
+            (remaining() / breakSeconds) * 360 +
+            'deg, transparent 0deg)'
+          "
+        >
+          <span
+            class="grid size-17 place-items-center rounded-full bg-white text-3xl font-bold tabular-nums"
+            >{{ countdown() }}</span
+          >
+        </div>
+      </div>
+    }
+  </div>
+  <div class="flex items-center justify-between gap-3">
+    <button
+      type="button"
+      class="min-h-11 rounded-lg bg-accent px-5 font-semibold text-white"
+      (click)="playing() ? stop() : play()"
+    >
+      {{ playing() ? 'Stop' : 'Play exercise' }}
+    </button>
+    <span class="text-sm text-muted" role="status">{{ status() }}</span>
+  </div>
+</dialog>

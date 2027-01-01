@@ -3,6 +3,7 @@ import { formatLessonDate } from './lesson';
 import { HissingPractice } from './hissing-practice';
 import { LessonService } from './lesson.service';
 
+import { VarisaiPractice } from './varisai-practice';
 import { PitchPractice } from './pitch-practice';
 
 const columnPreferenceKey = 'isaiLabs.visibleColumns';
@@ -18,7 +19,7 @@ function savedColumns(): string[] {
 
 @Component({
   selector: 'app-root',
-  imports: [HissingPractice, PitchPractice],
+  imports: [HissingPractice, PitchPractice, VarisaiPractice],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

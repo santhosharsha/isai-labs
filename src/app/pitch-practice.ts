@@ -1,9 +1,9 @@
+import { loadSamples, soundNote } from './piano';
 import { Component, OnDestroy, signal } from '@angular/core';
 
 const notes = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'] as const;
 const semitones = [0, 2, 4, 5, 7, 9, 11, 12];
 
-const samples = ['C3', 'Fs3', 'C4', 'Fs4', 'C5'];
 
 export function shuffledTargets(): number[] {
   const keys = [2, 2, 3, 4, 1, 5, 6, 7];
@@ -22,7 +22,6 @@ export class PitchPractice implements OnDestroy {
   readonly octave = signal<3 | 4>(4);
   readonly iterations = signal(1);
   readonly sustain = signal(3);
-  private buffers?: Promise<AudioBuffer[]>;
   readonly active = signal(-1);
   readonly playing = signal(false);
   readonly status = signal('');
@@ -47,17 +46,6 @@ export class PitchPractice implements OnDestroy {
     this.sustain.set(seconds);
   }
 
-  private loadSamples(audio: AudioContext): Promise<AudioBuffer[]> {
-    return this.buffers ??= Promise.all(samples.map(async (name) => {
-      const response = await fetch(new URL(`piano/${name}.mp3`, document.baseURI));
-      if (!response.ok) throw new Error('Piano sample unavailable');
-      return audio.decodeAudioData(await response.arrayBuffer());
-    })).catch(error => {
-      this.buffers = undefined;
-      throw error;
-    });
-  }
-
   async play(singleKey?: number): Promise<void> {
     this.stop();
     if (this.sustain() === 0) {
@@ -68,7 +56,7 @@ export class PitchPractice implements OnDestroy {
     this.playing.set(singleKey === undefined);
     try {
       const audio = this.audio = new AudioContext();
-      const [, buffers] = await Promise.all([audio.resume(), this.loadSamples(audio)]);
+      const [, buffers] = await Promise.all([audio.resume(), loadSamples(audio)]);
       if (this.generation !== generation) return;
       if (singleKey === undefined) {
         this.playIteration(audio, buffers, 1);
@@ -121,16 +109,7 @@ export class PitchPractice implements OnDestroy {
     const start = audio.currentTime + delay;
     const end = start + this.sustain();
     const pitch = 12 * (this.octave() - 3) + semitones[key];
-    const sample = Math.round(pitch / 6);
-    const source = audio.createBufferSource();
-    source.buffer = buffers[sample];
-    source.playbackRate.value = 2 ** ((pitch - sample * 6) / 12);
-    const gain = audio.createGain();
-    gain.gain.setValueAtTime(1, Math.max(start, end - 0.08));
-    gain.gain.linearRampToValueAtTime(0, end);
-    source.connect(gain).connect(audio.destination);
-    source.start(start);
-    source.stop(end);
+    soundNote(audio, buffers, pitch, start, end);
     this.later(() => {
       this.active.set(key);
       this.status.set(description);
