@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import type { Lesson, LessonArchive } from './lesson';
 
 const sheetUrl =
-  'https://docs.google.com/spreadsheets/d/1FOyjHsbZ1Xf_pgLooHjTWGKchwrTHloonSHV2c9OXms/export?format=ods&gid=0';
+  'https://docs.google.com/spreadsheets/d/1JQUJvwi3Y7g2jA7N2qxzpxSW7CILBZYc/export?format=ods&gid=1627004378';
 const tableNS = 'urn:oasis:names:tc:opendocument:xmlns:table:1.0';
 const officeNS = 'urn:oasis:names:tc:opendocument:xmlns:office:1.0';
 const textNS = 'urn:oasis:names:tc:opendocument:xmlns:text:1.0';

@@ -17,7 +17,7 @@ Open http://localhost:4200 after starting the app. Tests run once in a simulated
 
 ## Lesson data
 
-The [isaiLabs Google Sheet](https://docs.google.com/spreadsheets/d/1FOyjHsbZ1Xf_pgLooHjTWGKchwrTHloonSHV2c9OXms/edit#gid=0) is read on each page load. Keep the five required column headings and use a date cell and a unique `Day N` for each class. Add a Drive smart chip, a hyperlink, or a plain HTTPS URL to the Link column. The app reads the OpenDocument spreadsheet export on refresh to retrieve the link stored in that cell. The bundled lessons are an offline fallback.
+The [isaiLabs Google Sheet](https://docs.google.com/spreadsheets/d/1JQUJvwi3Y7g2jA7N2qxzpxSW7CILBZYc/edit#gid=1627004378) is read on each page load. Keep the five required column headings and use a date cell and a unique `Day N` for each class. Add a Drive smart chip, a hyperlink, or a plain HTTPS URL to the Link column. The app reads the OpenDocument spreadsheet export on refresh to retrieve the link stored in that cell. The bundled lessons are an offline fallback.
 
 Recording, Recap, and Homework always appear. Give any extra sheet column a unique header and select it using the **Configure columns** icon in the table header. Each browser remembers its own choices. Use the **Refresh classes** icon beside it to reload the sheet.
 
